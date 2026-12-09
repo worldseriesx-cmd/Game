@@ -1963,6 +1963,41 @@ function drawUltCutin(){
 
  ctx.restore();
 }
+// =====================================================
+// ล็อกไม่ให้จอซูมเวลากดรัว ๆ หรือใช้สองนิ้ว (iPad/iPhone)
+// =====================================================
+(function lockZoom(){
+ const opt={passive:false};
+ const block=e=>e.preventDefault();
+
+ // ปุ่มควบคุมและสนาม: ปิดการซูม/เลื่อนทั้งหมด
+ // (ปุ่มยังทำงานปกติ เพราะเกมรับคำสั่งจากตอนนิ้วแตะลงไปแล้ว)
+ $('controls').addEventListener('touchstart',block,opt);
+ $('controls').addEventListener('touchmove',block,opt);
+ canvas.addEventListener('touchstart',block,opt);
+ canvas.addEventListener('touchmove',block,opt);
+ $('top').addEventListener('touchmove',block,opt);
+
+ // กันการแตะสองครั้งติดกันทั่วทั้งหน้า
+ let lastTouch=0;
+ document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  const tag=e.target.tagName;
+  if(now-lastTouch<350&&tag!=='INPUT'&&tag!=='SELECT')e.preventDefault();
+  lastTouch=now;
+ },opt);
+
+ // กันซูมด้วยสองนิ้ว
+ document.addEventListener('touchmove',e=>{
+  if(e.touches.length>1)e.preventDefault();
+ },opt);
+ for(const g of ['gesturestart','gesturechange','gestureend']){
+  document.addEventListener(g,block,opt);
+ }
+
+ // กันดับเบิลคลิกซูม
+ document.addEventListener('dblclick',block,opt);
+})();
 showSelection();resize();requestAnimationFrame(frame);
 </script>
 </body>
