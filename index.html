@@ -1001,7 +1001,7 @@ function fighter(p){
   p.x,bodyTop(p)-22,13,p.id?'#f472b6':'#38bdf8');
 }
 function swim(p){
- const phase=time*8,bob=Math.sin(time*4)*8,x=clamp(p.x,130,870),col=p.color;
+  const phase=time*8,bob=Math.sin(time*4)*8,x=clamp(p.x,130,870),col=p.color;
  ctx.save();ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,FLOOR+4,62,8,0,0,Math.PI*2);ctx.fill();
  ctx.translate(x,FLOOR-67+bob);ctx.scale(p.face*p.size,p.size);ctx.rotate(Math.sin(time*3)*.07);
  for(let i=0;i<7;i++){
