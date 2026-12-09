@@ -1001,54 +1001,106 @@ function fighter(p){
   p.x,bodyTop(p)-22,13,p.id?'#f472b6':'#38bdf8');
 }
 function swim(p){
- const phase=time*8,bob=Math.sin(time*4)*8,x=clamp(p.x,130,870),col=customColors[p.id]||p.hero.color;
- ctx.save();ctx.fillStyle='#0005';ctx.beginPath();
+ const phase=time*8,bob=Math.sin(time*4)*8,x=clamp(p.x,130,870);
+ ctx.save();
+ ctx.shadowBlur=0;ctx.fillStyle='#0005';ctx.beginPath();
  ctx.ellipse(x,FLOOR+4,62,8,0,0,Math.PI*2);ctx.fill();
- ctx.translate(x,FLOOR-67+bob);ctx.scale(p.face*p.size,p.size);
+ ctx.translate(x,FLOOR-67+bob);
+ ctx.scale(p.face*p.size,p.size);
  ctx.rotate(Math.sin(time*3)*.07);
+
+ // ฟองอากาศด้านหลัง
  for(let i=0;i<7;i++){
-  const t=(time*.7+i/7)%1;ctx.globalAlpha=(1-t)*.65;
-  ctx.strokeStyle='#b4edff';ctx.lineWidth=1.5;ctx.beginPath();
-  ctx.arc(-45-t*60,12-t*45+Math.sin(i*2)*9,2+t*5,0,Math.PI*2);ctx.stroke();
+  const t=(time*.7+i/7)%1;
+  ctx.globalAlpha=(1-t)*.65;ctx.strokeStyle='#b4edff';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(-70-t*60,10-t*45+Math.sin(i*2)*9,2+t*5,0,Math.PI*2);ctx.stroke();
  }
  ctx.globalAlpha=1;
- 
- if(p.hero.id==='volt'){
-  // ท่าว่ายน้ำของ VOLT แฟนตาซี
-  const k=Math.sin(phase)*12;
-  voltSegment([-15,-2],[-42,12+k],8,'#373a45');
-  voltSegment([-42,12+k],[-62,18+k],7,'#26272e');
-  voltSegment([12,-5],[38+k,8],9,'#edbc8a');
-  voltGlove([38+k,8],col,true);
-  
-  // ลำตัวและเสื้อ
-  voltPoly([[-20,-18],[18,-18],[15,14],[-18,14]],'#272a34');
-  voltPoly([[-18,-17],[8,-17],[12,12],[-15,12]],col);
-  voltHead(p,4,-22);
- }else{
-  // ตัวละครอื่นๆ ใช้แบบเดิม
-  const k=Math.sin(phase)*17;
-  line(-19,-6,-53,-4+k,11,'#344367');line(-19,8,-55,10-k,11,'#344367');
-  glow(col,12);line(-53,-4+k,-65,-8+k,7,col);line(-55,10-k,-67,6-k,7,col);
-  const bx=13+Math.cos(phase+Math.PI)*38,by=Math.sin(phase+Math.PI)*26;
-  line(11,-5,bx,by,10,'#344367');glow(col,12);
-  ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#1a2c4a';ctx.fillRect(-25,-15,48,30);
-  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(-25,-15,48,30);
-  ctx.fillStyle=col;ctx.fillRect(-11,-4,22,8);
-  if(p.faceImage)portrait(p,39,-3,21);
-  else{
-   ctx.fillStyle='#19283f';ctx.beginPath();ctx.arc(39,-3,19,0,Math.PI*2);ctx.fill();ctx.stroke();
-   ctx.strokeStyle='#fff2ca';ctx.lineWidth=2;
-   ctx.beginPath();ctx.arc(42,1,7,.15,Math.PI-.15);ctx.stroke();
-  }
-  ctx.shadowBlur=0;line(27,-8,53,-8,8,'#070c18');line(32,-10,37,-10,2,'#b1f5ff');
-  const hx=12+Math.cos(phase)*39,hy=6+Math.sin(phase)*28;
-  line(12,7,hx,hy,11,'#425575');glow(col,16);
-  ctx.beginPath();ctx.arc(hx,hy,10,0,Math.PI*2);ctx.fill();
- }
+
+ if(p.hero.id==='volt')drawVoltSwim(p,phase);
+ else drawOldSwim(p,phase);
+
  ctx.restore();
  text('ขอตัวไปว่ายน้ำก่อนนะ!',clamp(x,180,820),FLOOR-140*p.size+bob,16,'#ffe29c');
+}
+
+// ===== ท่าว่ายน้ำ VOLT แบบนอนราบ =====
+function drawVoltSwim(p,phase){
+ ctx.shadowBlur=0;
+ const accent=customColors[p.id]||'#f4c547';
+ const kick=Math.sin(phase*1.6)*9;
+ const shoulder=[14,-5];
+
+ // มือสองข้างหมุนสลับกันแบบฟรีสไตล์
+ const backA=phase+Math.PI,frontA=phase;
+ const backHand=[14+Math.cos(backA)*36,-2+Math.sin(backA)*24];
+ const frontHand=[14+Math.cos(frontA)*36,-2+Math.sin(frontA)*24];
+
+ // แขนด้านหลัง
+ voltLimb(shoulder,backHand,20,21,9,'#ca9c72','#c08e63',1);
+ voltGlove(backHand,accent,false);
+
+ // ขาเตะน้ำ
+ const footA=[-64,-7+kick],footB=[-66,7-kick];
+ voltLimb([-20,-4],footA,23,23,12,'#252936','#303341',1);
+ voltBoot(footA,1.35,accent);
+ voltLimb([-20,5],footB,23,23,13,'#373a45','#242833',-1);
+ voltBoot(footB,1.35,accent);
+
+ // ผ้าคาดเอวลอยตามน้ำ
+ ctx.save();ctx.translate(-10,0);voltSash(p,0,accent);ctx.restore();
+
+ // ลำตัวแนวนอน
+ voltPoly([[-24,-11],[20,-13],[24,-2],[20,11],[-24,10]],'#272a34');
+ voltPoly([[-20,-12],[16,-13],[18,-4],[-2,-1],[-20,-3]],accent);
+ voltPoly([[-4,0],[18,-2],[20,9],[-2,10]],'#d89b27');
+ voltPoly([[-24,-11],[-17,-11],[-17,10],[-24,10]],'#f5ca4c');
+
+ // คอและหัว (เอียงไปข้างหน้าเหมือนกำลังว่าย)
+ voltSegment([18,-4],[30,-3],8,'#dfaa78');
+ ctx.save();ctx.translate(38,-6);ctx.rotate(.5);
+ voltHead(p,0,0);
+ ctx.restore();
+
+ // แขนด้านหน้า
+ voltLimb(shoulder,frontHand,21,22,10,'#edbc8a','#dca674',1);
+ voltOval(shoulder[0],shoulder[1],7,6,accent,'#735324');
+ voltGlove(frontHand,accent,true);
+
+ // น้ำกระเซ็นตอนมือขึ้นจากน้ำ
+ for(const h of [backHand,frontHand]){
+  if(h[1]<-18){
+   ctx.fillStyle='#b4edff';
+   for(let i=0;i<4;i++){
+    ctx.beginPath();
+    ctx.arc(h[0]-6+i*5,h[1]-6-Math.abs(Math.sin(time*9+i))*8,1.8,0,Math.PI*2);
+    ctx.fill();
+   }
+  }
+ }
+}
+
+// ===== ท่าว่ายน้ำเดิมสำหรับตัวอื่น =====
+function drawOldSwim(p,phase){
+ const col=p.color,k=Math.sin(phase)*17;
+ line(-19,-6,-53,-4+k,11,'#1e293b');line(-19,8,-55,10-k,11,'#1e293b');
+ glow(col,12);line(-53,-4+k,-65,-8+k,7,col);line(-55,10-k,-67,6-k,7,col);
+ const bx=13+Math.cos(phase+Math.PI)*38,by=Math.sin(phase+Math.PI)*26;
+ line(11,-5,bx,by,10,'#1e293b');glow(col,12);
+ ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#0f172a';ctx.fillRect(-25,-15,48,30);
+ ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(-25,-15,48,30);
+ ctx.fillStyle=col;ctx.fillRect(-11,-4,22,8);
+ if(p.faceImage)portrait(p,39,-3,21);
+ else{
+  ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(39,-3,19,0,Math.PI*2);ctx.fill();ctx.stroke();
+  glow(col,12);line(31,-5,47,-5,4,col);
+ }
+ ctx.shadowBlur=0;
+ const hx=12+Math.cos(phase)*39,hy=6+Math.sin(phase)*28;
+ line(12,7,hx,hy,11,'#334155');glow(col,16);
+ ctx.beginPath();ctx.arc(hx,hy,10,0,Math.PI*2);ctx.fill();
+ ctx.shadowBlur=0;
 }
 function drawWave(w){
  ctx.save();ctx.translate(w.x,w.y);const col=w.color,id=players[w.owner].hero.id;
